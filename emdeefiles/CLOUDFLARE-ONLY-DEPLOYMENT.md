@@ -49,12 +49,19 @@ MYSQL_ROOT_PASSWORD=YOUR_STRONG_ROOT_PASSWORD_HERE
 
 # Cloudflare Tunnel Token (from https://one.dash.cloudflare.com/)
 CLOUDFLARE_TUNNEL_TOKEN=your_actual_tunnel_token_here
+
+# Admin User Credentials (REQUIRED for admin panel access)
+ADMIN_NAME="DRBS Administrator"
+ADMIN_EMAIL=admin@yourdomain.com
+ADMIN_PASSWORD=YOUR_STRONG_ADMIN_PASSWORD_HERE
 ```
 
 **⚠️ IMPORTANT**: 
 - Replace `YOUR_STRONG_PASSWORD_HERE` with a secure password (32+ characters)
+- Replace `YOUR_STRONG_ADMIN_PASSWORD_HERE` with a different secure password
 - Get your Cloudflare token from: https://one.dash.cloudflare.com/
 - Never commit the `.env` file to git
+- **See SECURITY-SETUP.md for detailed security configuration**
 
 ### Step 2: Build Docker Images
 
@@ -91,15 +98,20 @@ docker-compose exec app php artisan key:generate
 # 2. Run database migrations
 docker-compose exec app php artisan migrate --force
 
-# 3. Cache configuration for performance
+# 3. Create admin user (REQUIRED for admin panel access)
+docker-compose exec app php artisan db:seed --class=AdminUserSeeder
+
+# 4. Cache configuration for performance
 docker-compose exec app php artisan config:cache
 docker-compose exec app php artisan route:cache
 docker-compose exec app php artisan view:cache
 
-# 4. Set proper permissions
+# 5. Set proper permissions
 docker-compose exec app chown -R www-data:www-data /var/www/html/storage
 docker-compose exec app chmod -R 755 /var/www/html/storage
 ```
+
+**⚠️ CRITICAL:** Step 3 creates the admin user. Without this, you cannot access the admin panel!
 
 ### Step 5: Verify Deployment
 
@@ -490,24 +502,30 @@ git pull && docker-compose up -d --build
 - **Public Access**: https://drbs.theonedesk.site
 - **Health Check**: https://drbs.theonedesk.site/health
 - **Cloudflare Dashboard**: https://one.dash.cloudflare.com/
-- **Admin Panel**: https://drbs.theonedesk.site/admin (add authentication!)
+- **Admin Login**: https://drbs.theonedesk.site/admin/login ✅ **Protected with authentication**
+- **Admin Panel**: https://drbs.theonedesk.site/admin (requires login)
 
 ## ✅ Deployment Checklist
 
 - [ ] `.env` file created with secure passwords
+- [ ] Admin credentials configured (ADMIN_EMAIL, ADMIN_PASSWORD)
 - [ ] Cloudflare Tunnel token configured
 - [ ] Docker images built successfully
 - [ ] All containers started and healthy
 - [ ] APP_KEY generated
 - [ ] Database migrations run
+- [ ] **Admin user seeded (db:seed --class=AdminUserSeeder)**
 - [ ] Laravel caches optimized
 - [ ] Storage permissions set correctly
 - [ ] Public URL accessible (https://drbs.theonedesk.site)
 - [ ] Health check passing
+- [ ] **Admin login working (https://drbs.theonedesk.site/admin/login)**
+- [ ] Admin routes protected (cannot access /admin without login)
 - [ ] Cloudflare SSL/TLS configured
 - [ ] WAF rules enabled
 - [ ] Backup strategy implemented
 - [ ] Monitoring configured
+- [ ] **Read SECURITY-SETUP.md for security best practices**
 
 ---
 
@@ -518,6 +536,10 @@ Your application is now deployed and accessible **only through Cloudflare Tunnel
 - ✅ Automatic HTTPS
 - ✅ DDoS protection
 - ✅ Zero Trust security
+- ✅ **Admin authentication enabled**
 - ✅ Production-ready configuration
 
 **Access your application at**: https://drbs.theonedesk.site
+**Admin login at**: https://drbs.theonedesk.site/admin/login
+
+📖 **For security configuration details, see:** `SECURITY-SETUP.md`

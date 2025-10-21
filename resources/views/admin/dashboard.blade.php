@@ -93,6 +93,12 @@
                         <a class="nav-link" href="{{ route('home') }}" target="_blank">
                             <i class="bi bi-house me-2"></i>View Website
                         </a>
+                        <form method="POST" action="{{ route('admin.logout') }}" class="mt-2">
+                            @csrf
+                            <button type="submit" class="nav-link w-100 text-start border-0 bg-transparent" style="cursor: pointer;">
+                                <i class="bi bi-box-arrow-right me-2"></i>Logout
+                            </button>
+                        </form>
                     </nav>
                 </div>
             </div>

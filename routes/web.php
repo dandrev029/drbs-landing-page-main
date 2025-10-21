@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\TicketController;
 use App\Http\Controllers\RegistrationController;
 use App\Http\Controllers\Admin\AdminController;
+use App\Http\Controllers\Admin\AuthController;
 
 /*
 |--------------------------------------------------------------------------
@@ -50,8 +51,15 @@ Route::post('/support/ticket/submit', [TicketController::class, 'store'])->name(
 Route::post('/support/ticket/track', [TicketController::class, 'track'])->name('ticket.track');
 Route::get('/ticket/{ticketNumber}', [TicketController::class, 'show'])->name('ticket.show');
 
-// Admin Routes (No authentication for now - add authentication later)
+// Admin Authentication Routes (Public)
 Route::prefix('admin')->name('admin.')->group(function () {
+    Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
+    Route::post('/login', [AuthController::class, 'login'])->name('login.submit');
+    Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+});
+
+// Admin Routes (Protected with Authentication)
+Route::prefix('admin')->name('admin.')->middleware(['admin.auth'])->group(function () {
 
     // Dashboard
     Route::get('/', [AdminController::class, 'dashboard'])->name('dashboard');
