@@ -6,6 +6,10 @@ use App\Models\Ticket;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Facades\Mail;
+use App\Mail\TicketConfirmation;
+use App\Mail\AdminTicketNotification;
+use App\Services\TelegramService;
 
 class TicketController extends Controller
 {
@@ -66,8 +70,28 @@ class TicketController extends Controller
                 'status' => 'open',
             ]);
 
-            // TODO: Send email notification to admin
-            // TODO: Send confirmation email to customer
+            // Send confirmation email to customer
+            try {
+                Mail::to($ticket->email)->send(new TicketConfirmation($ticket));
+            } catch (\Exception $e) {
+                \Log::error('Failed to send ticket confirmation email: ' . $e->getMessage());
+            }
+
+            // Send notification email to admin
+            try {
+                $adminEmail = env('ADMIN_EMAIL', 'admin@drbs.local');
+                Mail::to($adminEmail)->send(new AdminTicketNotification($ticket));
+            } catch (\Exception $e) {
+                \Log::error('Failed to send admin ticket notification email: ' . $e->getMessage());
+            }
+
+            // Send Telegram notification
+            try {
+                $telegram = new TelegramService();
+                $telegram->sendTicketNotification($ticket);
+            } catch (\Exception $e) {
+                \Log::error('Failed to send Telegram notification: ' . $e->getMessage());
+            }
 
             return back()->with('success', 'Your support ticket has been submitted successfully! Your ticket ID is: ' . $ticket->ticket_number . '. We will contact you shortly.');
 

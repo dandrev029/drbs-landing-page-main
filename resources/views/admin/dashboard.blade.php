@@ -89,6 +89,9 @@
                             <span class="badge bg-warning float-end">{{ $registrationStats['pending'] }}</span>
                             @endif
                         </a>
+                        <a class="nav-link" href="{{ route('admin.settings') }}">
+                            <i class="bi bi-gear-fill me-2"></i>Settings
+                        </a>
                         <hr class="text-white-50">
                         <a class="nav-link" href="{{ route('home') }}" target="_blank">
                             <i class="bi bi-house me-2"></i>View Website

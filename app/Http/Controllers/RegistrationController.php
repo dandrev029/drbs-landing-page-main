@@ -6,6 +6,10 @@ use App\Models\Registration;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Facades\Mail;
+use App\Mail\RegistrationConfirmation;
+use App\Mail\AdminRegistrationNotification;
+use App\Services\TelegramService;
 
 class RegistrationController extends Controller
 {
@@ -93,8 +97,28 @@ class RegistrationController extends Controller
                 "status" => "pending",
             ]);
 
-            // TODO: Send email notification to admin
-            // TODO: Send confirmation email to customer
+            // Send confirmation email to customer
+            try {
+                Mail::to($registration->email)->send(new RegistrationConfirmation($registration));
+            } catch (\Exception $e) {
+                \Log::error('Failed to send customer confirmation email: ' . $e->getMessage());
+            }
+
+            // Send notification email to admin
+            try {
+                $adminEmail = env('ADMIN_EMAIL', 'admin@drbs.local');
+                Mail::to($adminEmail)->send(new AdminRegistrationNotification($registration));
+            } catch (\Exception $e) {
+                \Log::error('Failed to send admin notification email: ' . $e->getMessage());
+            }
+
+            // Send Telegram notification
+            try {
+                $telegram = new TelegramService();
+                $telegram->sendRegistrationNotification($registration);
+            } catch (\Exception $e) {
+                \Log::error('Failed to send Telegram notification: ' . $e->getMessage());
+            }
 
             return redirect()
                 ->route("registration.success", [

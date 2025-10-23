@@ -259,11 +259,11 @@
                         </div>
                         <div class="mt-5 d-flex justify-content-center gap-5 flex-wrap fade-in-up" style="animation-delay: 0.5s;">
                             <div class="stat-item">
-                                <h3 class="text-white fw-bold mb-0 counter" data-target="250">0</h3>
+                                <h3 class="text-white fw-bold mb-0"><span class="counter" data-target="{{ $activeUsers }}">0</span>+</h3>
                                 <p class="text-white-50 mb-0">Active Users</p>
                             </div>
                             <div class="stat-item">
-                                <h3 class="text-white fw-bold mb-0"><span class="counter" data-target="99">0</span>.9%</h3>
+                                <h3 class="text-white fw-bold mb-0"><span class="counter" data-target="{{ floor($networkUptime) }}">0</span>.{{ rtrim(number_format(($networkUptime - floor($networkUptime)) * 10, 1), '0') }}%</h3>
                                 <p class="text-white-50 mb-0">Network Uptime</p>
                             </div>
                             <div class="stat-item">
@@ -283,14 +283,16 @@
     </section>
 
     <!-- Service Status Banner -->
+    @if($maintenanceEnabled)
     <section class="status-banner py-3 bg-warning-subtle">
         <div class="container">
             <div class="d-flex align-items-center justify-content-center gap-3 flex-wrap text-center">
                 <i class="bi bi-info-circle-fill text-warning fs-5"></i>
-                <span class="fw-medium"><strong>Scheduled Maintenance:</strong> October 20, 2025, 2:00 AM - 4:00 AM. We apologize for any inconvenience.</span>
+                <span class="fw-medium">{{ $maintenanceMessage }}</span>
             </div>
         </div>
     </section>
+    @endif
 
     <!-- Features Section -->
     <section class="py-5 bg-light">
@@ -690,39 +692,42 @@
             console.log('Modern CSS animated background loaded!');
         }
 
-        // Counter Animation
+        // Counter Animation - Simplified and immediate
         function initCounters() {
+            console.log('initCounters called!'); // Debug log
             const counters = document.querySelectorAll('.counter');
-            const speed = 200; // Animation speed
-
-            const animateCounter = (counter) => {
-                const target = +counter.getAttribute('data-target');
-                const increment = target / speed;
+            console.log('Found counters:', counters.length); // Debug log
+            
+            counters.forEach(counter => {
+                const target = parseInt(counter.getAttribute('data-target'));
+                console.log('Counter target:', target); // Debug log
+                if (!target || target === 0) return;
+                
                 let count = 0;
+                const increment = target / 100;
+                const stepTime = 20; // 20ms per step = 2 seconds total
 
                 const updateCount = () => {
                     count += increment;
                     if (count < target) {
-                        counter.innerText = Math.ceil(count);
-                        setTimeout(updateCount, 10);
+                        counter.textContent = Math.ceil(count);
+                        setTimeout(updateCount, stepTime);
                     } else {
-                        counter.innerText = target + '+';
+                        counter.textContent = target;
                     }
                 };
+                
+                // Start immediately
                 updateCount();
-            };
-
-            // Intersection Observer for counters
-            const counterObserver = new IntersectionObserver((entries) => {
-                entries.forEach(entry => {
-                    if (entry.isIntersecting) {
-                        animateCounter(entry.target);
-                        counterObserver.unobserve(entry.target);
-                    }
-                });
-            }, { threshold: 0.5 });
-
-            counters.forEach(counter => counterObserver.observe(counter));
+            });
+        }
+        
+        // Call initCounters immediately when script loads
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initCounters);
+        } else {
+            // DOM already loaded, call immediately
+            initCounters();
         }
 
         // Scroll Animations

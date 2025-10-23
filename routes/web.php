@@ -5,6 +5,7 @@ use App\Http\Controllers\TicketController;
 use App\Http\Controllers\RegistrationController;
 use App\Http\Controllers\Admin\AdminController;
 use App\Http\Controllers\Admin\AuthController;
+use App\Http\Controllers\Admin\SettingsController;
 
 /*
 |--------------------------------------------------------------------------
@@ -19,7 +20,12 @@ use App\Http\Controllers\Admin\AuthController;
 
 // Public Pages
 Route::get('/', function () {
-    return view('welcome');
+    return view('welcome', [
+        'activeUsers' => \App\Models\Setting::get('homepage_active_users', 120),
+        'networkUptime' => \App\Models\Setting::get('homepage_network_uptime', 98.9),
+        'maintenanceEnabled' => \App\Models\Setting::get('maintenance_message_enabled', true),
+        'maintenanceMessage' => \App\Models\Setting::get('maintenance_message', 'Scheduled Maintenance: October 20, 2025, 2:00 AM - 4:00 AM. We apologize for any inconvenience.'),
+    ]);
 })->name('home');
 
 Route::get('/register', function () {
@@ -78,4 +84,8 @@ Route::prefix('admin')->name('admin.')->middleware(['admin.auth'])->group(functi
     Route::post('/registrations/{id}/update', [AdminController::class, 'registrationUpdate'])->name('registrations.update');
     Route::delete('/registrations/{id}', [AdminController::class, 'registrationDestroy'])->name('registrations.destroy');
     Route::get('/registrations/export/csv', [AdminController::class, 'exportRegistrations'])->name('registrations.export');
+
+    // Settings Management
+    Route::get('/settings', [SettingsController::class, 'index'])->name('settings');
+    Route::put('/settings', [SettingsController::class, 'update'])->name('settings.update');
 });

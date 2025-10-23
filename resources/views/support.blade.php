@@ -328,12 +328,12 @@
                                                 </div>
                                             </div>
                                             <div class="col-md-6">
-                                                <label for="accountNumber" class="form-label">Account Number <span class="text-muted">(Optional)</span></label>
+                                                <label for="accountNumber" class="form-label">Unit No. / Tower <span class="text-muted">(Optional)</span></label>
                                                 <div class="input-group">
                                                     <span class="input-group-text bg-light border-end-0">
-                                                        <i class="bi bi-hash"></i>
+                                                        <i class="bi bi-building"></i>
                                                     </span>
-                                                    <input type="text" class="form-control border-start-0" id="accountNumber" name="account_number" placeholder="ACC-12345">
+                                                    <input type="text" class="form-control border-start-0" id="accountNumber" name="account_number" placeholder="Unit 501, Tower A">
                                                 </div>
                                             </div>
                                         </div>
@@ -482,6 +482,47 @@
                                                 <hr>
                                                 <h6 class="fw-bold mb-3">Description</h6>
                                                 <p class="mb-0">{{ $ticket->description }}</p>
+
+                                                @if($ticket->admin_notes)
+                                                <hr class="my-4">
+                                                <div class="admin-notes-section">
+                                                    <h6 class="fw-bold mb-3 d-flex align-items-center">
+                                                        <i class="bi bi-chat-left-text me-2" style="color: #10b981; font-size: 1.3rem;"></i>
+                                                        <span style="color: #10b981;">Admin Response</span>
+                                                    </h6>
+                                                    <div class="card border-0 shadow-sm" style="background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%); border-left: 4px solid #10b981 !important;">
+                                                        <div class="card-body p-4">
+                                                            <div class="d-flex align-items-start mb-3">
+                                                                <div class="flex-shrink-0">
+                                                                    <div class="rounded-circle d-flex align-items-center justify-content-center" style="width: 48px; height: 48px; background: #10b981;">
+                                                                        <i class="bi bi-check-circle-fill text-white" style="font-size: 1.5rem;"></i>
+                                                                    </div>
+                                                                </div>
+                                                                <div class="flex-grow-1 ms-3">
+                                                                    <h6 class="fw-bold mb-2" style="color: #065f46;">
+                                                                        <i class="bi bi-megaphone-fill me-2"></i>Support Team Update
+                                                                    </h6>
+                                                                    <div class="bg-white rounded p-3 shadow-sm">
+                                                                        <p class="mb-0" style="white-space: pre-wrap; color: #1f2937; line-height: 1.6;">{{ $ticket->admin_notes }}</p>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            @if($ticket->assigned_to)
+                                                            <div class="mt-3 pt-3 border-top border-success border-opacity-25">
+                                                                <div class="d-flex align-items-center">
+                                                                    <div class="rounded-circle bg-white d-flex align-items-center justify-content-center me-2" style="width: 32px; height: 32px;">
+                                                                        <i class="bi bi-person-badge-fill" style="color: #10b981; font-size: 1.1rem;"></i>
+                                                                    </div>
+                                                                    <span style="color: #065f46;">
+                                                                        <strong>Handled by:</strong> <span class="badge bg-white text-success px-3 py-2 ms-2">{{ $ticket->assigned_to }}</span>
+                                                                    </span>
+                                                                </div>
+                                                            </div>
+                                                            @endif
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                @endif
 
                                                 <!-- Chat with Support Button -->
                                                 <div class="mt-4 text-center">
